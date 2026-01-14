@@ -249,7 +249,15 @@ test.describe('Book Store Application Tests', () => {
     await page.getByLabel('Genre').fill('Integration');
     await page.getByLabel('Year').fill('2025');
     await page.getByLabel('Price').fill('50');
-    await page.getByRole('button', { name: 'Save' }).click();
+
+    // Handle the alert dialog that appears after saving
+    page.on('dialog', dialog => dialog.accept());
+
+    // Wait for the POST request to complete
+    await Promise.all([
+        page.waitForResponse(res => res.url().toLowerCase().includes('/api/books') && res.request().method() === 'POST'),
+        page.getByRole('button', { name: 'Save' }).click()
+    ]);
 
     // 2. API Verify
     // Fetch all books and find ours
